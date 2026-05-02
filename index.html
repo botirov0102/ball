@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Sinf Ball Tizimi</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#0f172a;
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+input, button{
+  padding:10px;
+  margin:5px;
+  border-radius:6px;
+  border:none;
+}
+
+button{
+  background:#22c55e;
+  color:white;
+  cursor:pointer;
+}
+
+.card{
+  background:#1e293b;
+  margin:10px auto;
+  padding:10px;
+  width:300px;
+  border-radius:10px;
+}
+.top{
+  color:gold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>📊 Sinf Ball Tizimi</h2>
+
+<!-- USTOZ PANEL -->
+<input id="name" placeholder="O‘quvchi ismi">
+<input id="score" type="number" placeholder="Ball">
+<button onclick="addStudent()">Qo‘shish</button>
+
+<hr>
+
+<h3>🏆 Reyting</h3>
+<div id="list"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push, onValue } 
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "school-balls.firebaseapp.com",
+  projectId: "school-balls",
+  storageBucket: "school-balls.appspot.com",
+  messagingSenderId: "1085850377844",
+  appId: "YOUR_APP_ID",
+  databaseURL: "https://school-balls-default-rtdb.firebaseio.com/"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// 🔐 USTOZ PAROLI
+const TEACHER_PASSWORD = "123"; // o'zing o'zgartirasan
+
+function isTeacher(){
+  let pass = prompt("Ustoz parolini kiriting:");
+  return pass === TEACHER_PASSWORD;
+}
+
+// ➕ Qo‘shish (faqat ustoz)
+window.addStudent = function(){
+
+  if(!isTeacher()){
+    alert("❌ Ruxsat yo‘q!");
+    return;
+  }
+
+  let name = document.getElementById("name").value;
+  let score = document.getElementById("score").value;
+
+  if(name && score){
+    push(ref(db,"students"),{
+      name:name,
+      score:Number(score)
+    });
+  }
+};
+
+// 📊 REYTING (HAMMA KO‘RADI)
+onValue(ref(db,"students"), (snapshot)=>{
+  let list = document.getElementById("list");
+  list.innerHTML="";
+
+  let arr = [];
+
+  snapshot.forEach(s=>{
+    arr.push(s.val());
+  });
+
+  arr.sort((a,b)=>b.score-a.score);
+
+  arr.forEach((s,i)=>{
+    list.innerHTML += `
+      <div class="card ${i==0?'top':''}">
+        <h3>${i+1}. ${s.name}</h3>
+        <p>⭐ Ball: ${s.score}</p>
+      </div>
+    `;
+  });
+});
+</script>
+
+</body>
+</html>
